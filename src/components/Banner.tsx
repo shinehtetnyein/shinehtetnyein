@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Github, Linkedin, Mail, Phone, Banknote } from 'lucide-react';
+import { Github, Mail, Phone } from 'lucide-react';
 import profile_image from '../assets/profile_image.jpg';
 const Banner = () => {
   return (
