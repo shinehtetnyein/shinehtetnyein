@@ -1,146 +1,180 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import { Code, Users, Lightbulb, MessageCircle, Target, Clock } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { AnimatePresence, motion } from 'framer-motion';
+import { skills, softSkills } from '../data/portfolioData';
+import type { SkillCategoryId } from '../types/portfolio';
+import { useReducedMotion } from '../hooks/useReducedMotion';
+import TechnologyGrid from './skills/TechnologyGrid';
 
-const Skills = () => {
-  const programmingLanguages = [
-    { name: 'HTML/CSS', level: 80 },
-    { name: 'JavaScript', level: 80 },
-    { name: 'React', level: 80 },
-    { name: 'PHP', level: 80 },
-    { name: 'Laravel', level: 80 },
-    { name: 'Git & Github', level: 80 },
-    { name: 'MySQL', level: 80 },
-    { name: 'Node.js', level: 50 },
-    { name: 'Python', level: 50 },
-    { name: 'Java', level: 50 },
-    { name: 'TypeScript', level: 60 },
+gsap.registerPlugin(ScrollTrigger);
 
-  ];
+const categoryTabs: Array<{ label: string; value: 'all' | SkillCategoryId }> = [
+  { label: 'All Stack', value: 'all' },
+  { label: 'Frontend', value: 'frontend' },
+  { label: 'Backend', value: 'backend' },
+  { label: 'Database', value: 'database' },
+  { label: 'Tools', value: 'tools' },
+];
 
-  const softSkills = [
-    {
-      icon: <Users size={24} />,
-      title: 'Team Collaboration',
-      description: 'Excellent at working in cross-functional teams and fostering collaborative environments.'
-    },
-    {
-      icon: <MessageCircle size={24} />,
-      title: 'Communication',
-      description: 'Strong verbal and written communication skills with stakeholders at all levels.'
-    },
-    {
-      icon: <Lightbulb size={24} />,
-      title: 'Problem Solving',
-      description: 'Creative approach to complex technical challenges with analytical thinking.'
-    },
-    {
-      icon: <Target size={24} />,
-      title: 'Goal-Oriented',
-      description: 'Focused on delivering results and meeting project objectives efficiently.'
-    },
-    {
-      icon: <Clock size={24} />,
-      title: 'Time Management',
-      description: 'Excellent at prioritizing tasks and managing multiple projects simultaneously.'
-    }
-  ];
+const Skills: React.FC = () => {
+  const sectionRef = useRef<HTMLElement>(null);
+  const reducedMotion = useReducedMotion();
+  const [selectedCategory, setSelectedCategory] = useState<'all' | SkillCategoryId>('all');
+
+  const visibleCategories = useMemo(() => {
+    if (selectedCategory === 'all') return skills;
+    return skills.filter((cat) => cat.id === selectedCategory);
+  }, [selectedCategory]);
+
+  useEffect(() => {
+    const root = sectionRef.current;
+    if (!root || reducedMotion) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        '.skills-section-reveal',
+        { y: 28, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.75,
+          stagger: 0.1,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: root,
+            start: 'top 78%',
+            once: true,
+          },
+        },
+      );
+
+      gsap.fromTo(
+        '.skills-category-block',
+        { y: 30, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.75,
+          stagger: 0.12,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: '.skills-showcase-container',
+            start: 'top 82%',
+            once: true,
+          },
+        },
+      );
+    }, root);
+
+    return () => ctx.revert();
+  }, [reducedMotion]);
 
   return (
-    <section id="skills" className="py-20 bg-muted/30">
-      <div className="container mx-auto px-4">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          viewport={{ once: true }}
-          className="text-center mb-16"
-        >
-          <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
-            Skills & Expertise
-          </h2>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            A comprehensive overview of my technical proficiencies and soft skills.
-          </p>
-        </motion.div>
+    <section
+      id="skills"
+      ref={sectionRef}
+      className="relative py-24 sm:py-28 bg-[#080A12] border-t border-white/[0.06] overflow-hidden"
+    >
+      {/* Subtle Ambient Accent Lighting */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-24 right-0 w-[420px] h-[420px] rounded-full bg-[#6366F1]/[0.06] blur-[140px]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-16 left-0 w-[380px] h-[380px] rounded-full bg-[#3B82F6]/[0.05] blur-[140px]"
+      />
 
-        <div className="grid lg:grid-cols-2 gap-12 max-w-6xl mx-auto">
-          {/* Programming Languages */}
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8 }}
-            viewport={{ once: true }}
+      <div className="container mx-auto px-5 relative z-10">
+        {/* Header + Interactive Category Filter */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-14">
+          <div className="max-w-2xl space-y-3">
+            <p className="skills-section-reveal text-xs font-mono tracking-wider uppercase text-[#A78BFA]">
+              Technical Capabilities
+            </p>
+            <h2 className="skills-section-reveal font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#F8FAFC]">
+              Technologies &amp; Engineering Stack
+            </h2>
+            <p className="skills-section-reveal text-base text-[#94A3B8] leading-relaxed">
+              Every technology below reflects hands-on experience across my frontend interfaces,
+              full-stack applications, databases, and daily development workflow.
+            </p>
+          </div>
+
+          <div
+            role="tablist"
+            aria-label="Filter technologies by category"
+            className="skills-section-reveal flex flex-wrap items-center gap-1.5 p-1.5 rounded-xl bg-[#101426] border border-white/[0.08] self-start lg:self-auto"
           >
-            <div className="flex items-center mb-8">
-              <Code className="text-primary mr-3" size={28} />
-              <h3 className="text-2xl font-bold text-foreground">
-                Programming Languages & Technologies
-              </h3>
-            </div>
+            {categoryTabs.map((tab) => {
+              const isActive = selectedCategory === tab.value;
+              return (
+                <button
+                  key={tab.value}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setSelectedCategory(tab.value)}
+                  className={`px-3.5 py-2 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6366F1] ${
+                    isActive
+                      ? 'bg-[#6366F1] text-[#F8FAFC]'
+                      : 'text-[#94A3B8] hover:text-[#F8FAFC]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
 
-            <div className="space-y-6">
-              {programmingLanguages.map((skill, index) => (
-                <div key={index} className="space-y-2">
-                  <div className="flex justify-between items-center">
-                    <span className="font-medium text-foreground">{skill.name}</span>
-                    <span className="text-sm text-muted-foreground">{skill.level}%</span>
+        {/* Interactive Categorized Technology Showcase */}
+        <div className="skills-showcase-container">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={selectedCategory}
+              initial={reducedMotion ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reducedMotion ? undefined : { opacity: 0, y: -8 }}
+              transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+              className="space-y-12"
+            >
+              {visibleCategories.map((category, catIdx) => (
+                <div key={category.id} className="skills-category-block space-y-5">
+                  <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 pb-3 border-b border-white/[0.08]">
+                    <div className="flex items-baseline gap-3">
+                      <span className="text-xs font-mono tabular-nums text-[#A78BFA]">
+                        0{catIdx + 1}.
+                      </span>
+                      <h3 className="font-display text-lg sm:text-xl font-bold text-[#F8FAFC]">
+                        {category.title}
+                      </h3>
+                    </div>
+                    <p className="text-xs sm:text-sm text-[#94A3B8]">
+                      {category.summary}
+                    </p>
                   </div>
-                  <div className="w-full bg-border rounded-full h-2">
-                    <motion.div
-                      initial={{ width: 0 }}
-                      whileInView={{ width: `${skill.level}%` }}
-                      transition={{ duration: 1, delay: index * 0.1 }}
-                      viewport={{ once: true }}
-                      className="bg-primary h-2 rounded-full"
-                    ></motion.div>
-                  </div>
+
+                  <TechnologyGrid technologies={category.items} />
                 </div>
               ))}
-            </div>
-          </motion.div>
+            </motion.div>
+          </AnimatePresence>
+        </div>
 
-          {/* Soft Skills */}
-          <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8 }}
-            viewport={{ once: true }}
-          >
-            <div className="flex items-center mb-8">
-              <Users className="text-primary mr-3" size={28} />
-              <h3 className="text-2xl font-bold text-foreground">
-                Soft Skills
+        {/* Engineering Strengths Strip */}
+        <div className="skills-section-reveal mt-16 pt-10 border-t border-white/[0.08] grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {softSkills.map((item) => (
+            <div key={item.title} className="space-y-1.5">
+              <h3 className="font-display text-sm font-semibold text-[#F8FAFC]">
+                {item.title}
               </h3>
+              <p className="text-xs sm:text-sm text-[#94A3B8] leading-relaxed">
+                {item.description}
+              </p>
             </div>
-
-            <div className="space-y-6">
-              {softSkills.map((skill, index) => (
-                <motion.div
-                  key={index}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6, delay: index * 0.1 }}
-                  viewport={{ once: true }}
-                  className="bg-card border border-border rounded-lg p-6 hover:shadow-md transition-shadow"
-                >
-                  <div className="flex items-start space-x-4">
-                    <div className="text-primary mt-1">
-                      {skill.icon}
-                    </div>
-                    <div>
-                      <h4 className="font-semibold text-card-foreground mb-2">
-                        {skill.title}
-                      </h4>
-                      <p className="text-muted-foreground text-sm">
-                        {skill.description}
-                      </p>
-                    </div>
-                  </div>
-                </motion.div>
-              ))}
-            </div>
-          </motion.div>
+          ))}
         </div>
       </div>
     </section>

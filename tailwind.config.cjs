@@ -10,9 +10,13 @@ module.exports = {
   theme: {
     container: {
       center: true,
-      padding: '2rem',
+      padding: {
+        DEFAULT: '1.25rem',
+        sm: '1.5rem',
+        lg: '2rem',
+      },
       screens: {
-        '2xl': '1400px'
+        '2xl': '1280px'
       }
     },
     extend: {
@@ -22,6 +26,12 @@ module.exports = {
         ring: 'hsl(var(--ring))',
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
+        obsidian: '#080A12',
+        navy: '#101426',
+        surface: '#151B30',
+        electric: '#6366F1',
+        cobalt: '#3B82F6',
+        violet: '#A78BFA',
         primary: {
           DEFAULT: 'hsl(var(--primary))',
           foreground: 'hsl(var(--primary-foreground))'
@@ -49,16 +59,6 @@ module.exports = {
         card: {
           DEFAULT: 'hsl(var(--card))',
           foreground: 'hsl(var(--card-foreground))'
-        },
-        sidebar: {
-          DEFAULT: 'hsl(var(--sidebar-background))',
-          foreground: 'hsl(var(--sidebar-foreground))',
-          primary: 'hsl(var(--sidebar-primary))',
-          'primary-foreground': 'hsl(var(--sidebar-primary-foreground))',
-          accent: 'hsl(var(--sidebar-accent))',
-          'accent-foreground': 'hsl(var(--sidebar-accent-foreground))',
-          border: 'hsl(var(--sidebar-border))',
-          ring: 'hsl(var(--sidebar-ring))'
         }
       },
       borderRadius: {
@@ -66,72 +66,31 @@ module.exports = {
         md: 'calc(var(--radius) - 2px)',
         sm: 'calc(var(--radius) - 4px)'
       },
-      keyframes: {
-        'accordion-down': {
-          from: {
-            height: '0'
-          },
-          to: {
-            height: 'var(--radix-accordion-content-height)'
-          }
-        },
-        'accordion-up': {
-          from: {
-            height: 'var(--radix-accordion-content-height)'
-          },
-          to: {
-            height: '0'
-          }
-        }
-      },
-      animation: {
-        'accordion-down': 'accordion-down 0.2s ease-out',
-        'accordion-up': 'accordion-up 0.2s ease-out'
-      },
-      boxShadow: {
-        "2xs": "var(--shadow-2xs)",
-        xs: "var(--shadow-xs)",
-        sm: "var(--shadow-sm)",
-        md: "var(--shadow-md)",
-        lg: "var(--shadow-lg)",
-        xl: "var(--shadow-xl)",
-        "2xl": "var(--shadow-2xl)"
-},
       fontFamily: {
-        sans: [
-                "'Inter'",
-                "ui-sans-serif",
-                "system-ui",
-                "-apple-system",
-                "BlinkMacSystemFont",
-                "'Segoe UI'",
-                "Roboto",
-                "'Helvetica Neue'",
-                "Arial",
-                "'Noto Sans'",
-                "sans-serif"
+        display: [
+          "'Plus Jakarta Sans'",
+          "ui-sans-serif",
+          "system-ui",
+          "sans-serif"
         ],
-        serif: [
-                "'Lora'",
-                "ui-serif",
-                "Georgia",
-                "Cambria",
-                "'Times New Roman'",
-                "Times",
-                "serif"
+        sans: [
+          "'DM Sans'",
+          "ui-sans-serif",
+          "system-ui",
+          "-apple-system",
+          "BlinkMacSystemFont",
+          "sans-serif"
         ],
         mono: [
-                "'Space Mono'",
-                "ui-monospace",
-                "SFMono-Regular",
-                "Menlo",
-                "Monaco",
-                "Consolas",
-                "'Liberation Mono'",
-                "'Courier New'",
-                "monospace"
+          "'JetBrains Mono'",
+          "ui-monospace",
+          "SFMono-Regular",
+          "Menlo",
+          "Monaco",
+          "Consolas",
+          "monospace"
         ]
-}
+      }
     }
   },
   plugins: [require("tailwindcss-animate")],
